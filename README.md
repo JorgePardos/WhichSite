@@ -1,0 +1,187 @@
+# WhichSite: can a language model tell which position reacts?
+
+A substrate carries three chlorines. One of them is substituted and the other
+two are still there at the end. Picking the right one is a routine judgement in
+medicinal chemistry, and it is the kind of thing a model has to get right before
+anyone lets it plan a synthesis.
+
+This repo turns that judgement into a graded task. It builds the items from
+granted US patents, grades answers automatically, ships the baselines that solve
+the task without any chemistry, and reports every number against those baselines
+rather than against chance.
+
+```python
+from whichsite import read_items
+from whichsite.env import SelectivityEnv
+
+env = SelectivityEnv(read_items("data/test.jsonl"))
+print(env.reset(0))           # the prompt
+step = env.step("ANSWER: 4")  # reward 1.0 if atom 4 is the site that reacts
+print(step.reward, step.info["reason"])
+```
+
+## Why selectivity and not product prediction
+
+Reaction-outcome benchmarks score the whole product string, and a model can land
+the right string for the wrong reason: given the reactants, the product often
+follows from a template. Site selectivity takes that away. The substrate, the
+partner and the product contain the same atoms; only the position changes. If
+the answer is wrong, it is wrong about chemistry, not about formatting.
+
+It also grades cleanly. The reacting site comes from the atom mapping published
+with the reaction, so the key is an integer, and nothing is scored by a second
+model.
+
+## The task
+
+The model sees the substrate with its candidate sites tagged, the partner, and
+the reagents recorded for the reaction. It answers with one atom index.
+
+```
+Substrate (candidate sites tagged): O=Cc1c[c:4](Br)cc[c:8]1Br
+Substrate (plain): O=Cc1cc(Br)ccc1Br
+Reaction partner: OB(O)C1CC1
+Reagents and solvents: nitrogen, tetrakis(triphenylphosphine)palladium.
+
+Candidate sites:
+  4: aromatic C bearing Br
+  8: aromatic C bearing Br
+
+ANSWER: <atom index>
+```
+
+There is a second format in which no sites are listed and the model writes the
+product SMILES, graded by canonical SMILES with InChI as a tie-break.
+
+## Two tiers, and a core subset
+
+| Tier | Candidate sites | What it takes |
+| --- | --- | --- |
+| easy | different halogens | mostly the leaving-group order, I > Br > Cl > F |
+| hard | the same halogen everywhere | ring electronics, sterics, the partner |
+| core | same halogen, all sites in one fused ring system | the same, with a distractor that genuinely competes |
+
+I kept the easy tier on purpose. It is the task's own shortcut, and a baseline
+that knows nothing but the halogen order solves most of it. Reporting the tiers
+separately is what stops an overall accuracy from hiding which half a model is
+really solving.
+
+## What the baselines already say
+
+From 469,394 patent reactions the build keeps 17,061 items and releases 300 of
+them as the evaluation set.
+
+| Baseline | overall | easy | core |
+| --- | --- | --- | --- |
+| chance | 0.471 | 0.468 | 0.482 |
+| halogen order | 0.483 | 0.710 | 0.387 |
+| position prior | 0.833 | 0.800 | 0.840 |
+
+Two results came out of this, and they change how any model score should be
+read.
+
+The halogen order carries the easy tier and lands *below* chance on the core
+tier, where every site has the same halogen and the rule degenerates into
+picking the lowest atom index. The sign flip is the useful part: a single
+overall number averages the two and says nothing.
+
+The position prior is a frequency table over the local atom environment of each
+site, fitted on the training split. It never sees the partner or the conditions
+and it still answers five items in six. That is not a flaw in the data. Much of
+aromatic selectivity really is local, and C4 of a 2,4-dichloropyrimidine reacts
+whatever you couple to it. But it does mean chance is the wrong reference point.
+A model has to beat the frequency table, and `whichsite.runner` reports that
+comparison as a paired difference with an interval.
+
+Full tables and the filter ledger are in [docs/RESULTS.md](docs/RESULTS.md).
+
+## Controls
+
+Four, and the report prints all of them.
+
+*Shuffled partner.* The same substrate with another item's partner. If accuracy
+barely moves, the model is not reading the partner.
+
+*No partner.* The partner is replaced by a placeholder, which gives the
+substrate-only ceiling and makes the position prior's score comparable.
+
+*Position prior.* Described above, fitted only on the training split.
+
+*Memorisation probe.* The model is asked for the patent number of the reaction.
+These are public patents and I cannot stop a model from having read them, so
+instead the items it can name are counted and reported apart.
+
+## How items are kept
+
+An item survives only if the answer is unambiguous from the mapping. Exactly one
+candidate site in the whole reaction reacts, every other candidate site still
+carries its halogen in the product, and no unreactive site is
+symmetry-equivalent to the answer, which would make two answers correct. The
+patent's procedure text is kept for provenance and never shown in a prompt,
+because it states the answer in words.
+
+Text mining is wrong at the source often enough to matter. I found records whose
+product had lost both chlorines and gained a CF3 that was never in the
+reactants, so two consistency checks now reject any record whose product is not
+one molecule or whose partner's skeleton does not survive into it.
+
+Splits are made on Bemis-Murcko scaffolds, so a scaffold never lands on both
+sides. Test items within Tanimoto 0.9 of a training substrate are dropped rather
+than quietly kept, and every surviving item stores its nearest-training
+similarity.
+
+## Metrics
+
+Every accuracy comes with a 95 % bootstrap interval and with the chance level of
+the same items, which is the mean of 1/n_sites and is not 0.5 in general.
+Comparisons against a baseline are paired. A result counts as above chance only
+when the lower bound clears it.
+
+## Install
+
+```bash
+pip install -e ".[dev]"          # evaluation, environment, baselines
+pip install -e ".[dev,curate]"   # plus rebuilding the items from ORD
+```
+
+`ord-schema` pins `protobuf`, so the curation extras are installed and tested on
+their own in CI.
+
+## Rebuilding the dataset
+
+```bash
+python scripts/build_dataset.py   # downloads the shards, writes data/
+python scripts/write_results.py   # regenerates docs/RESULTS.md
+```
+
+Or one shard at a time:
+
+```bash
+whichsite curate uspto2014.parquet --out data/items.jsonl
+whichsite split --items data/items.jsonl --out-dir data
+whichsite baselines --train data/train.jsonl --test data/test.jsonl
+```
+
+Everything is seeded, so a rerun gives the same files.
+[docs/DATASHEET.md](docs/DATASHEET.md) has the provenance, the full filter
+ledger and the limitations.
+
+## Evaluating a model
+
+The runner takes any callable from prompt to text:
+
+```python
+from whichsite.runner import evaluate
+report = evaluate(my_model, items, name="my-model")
+print(report.summary())
+report.save("results/my-model.json")
+```
+
+`examples/run_claude.py` is a short adapter for the Anthropic API. The key is
+read from the environment and never written down.
+
+## Licence
+
+Code is MIT. The items are derived from the Open Reaction Database and are
+redistributed under CC BY-SA 4.0; the underlying USPTO grant text is public
+domain. Every item carries its ORD reaction id and its patent number.

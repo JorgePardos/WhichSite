@@ -1,0 +1,302 @@
+{
+  "reactions_read": 469394,
+  "drop_reasons": {
+    "reacted_sites=0": 385904,
+    "single_site_substrate": 49614,
+    "kept": 22668,
+    "not_one_product": 6062,
+    "symmetry_equivalent_sites": 2600,
+    "reacted_sites=2": 1811,
+    "partner_not_identified": 355,
+    "product_not_one_molecule": 317,
+    "reacted_sites=3": 59,
+    "reacted_sites=4": 3,
+    "reacted_sites=6": 1
+  },
+  "items_raw": 22668,
+  "items_deduplicated": 17061,
+  "tiers": {
+    "hard": 730,
+    "core": 3980,
+    "easy": 12351
+  },
+  "families": {
+    "amination": 4413,
+    "suzuki": 4022,
+    "n_heterocycle_partner": 3314,
+    "etherification": 1586,
+    "other": 1514,
+    "amidation": 731,
+    "sonogashira": 635,
+    "organometallic": 590,
+    "thioether": 232,
+    "cyanation": 24
+  },
+  "split": {
+    "train": 10193,
+    "test_full": 6846,
+    "dropped_for_similarity": 22,
+    "similarity_threshold": 0.9
+  },
+  "released": {
+    "n": 300,
+    "tiers": {
+      "core": 150,
+      "easy": 100,
+      "hard": 50
+    },
+    "families": {
+      "n_heterocycle_partner": 38,
+      "amination": 38,
+      "suzuki": 37,
+      "other": 37,
+      "etherification": 36,
+      "amidation": 33,
+      "thioether": 30,
+      "organometallic": 24,
+      "sonogashira": 19,
+      "cyanation": 8
+    },
+    "prior_resistant": 50
+  },
+  "baselines": {
+    "released": {
+      "random": {
+        "overall": {
+          "n": 300,
+          "accuracy": 0.43,
+          "low": 0.37333333333333335,
+          "high": 0.4866666666666667,
+          "chance": 0.4705555555555555
+        },
+        "by_tier": {
+          "core": {
+            "n": 150,
+            "accuracy": 0.4866666666666667,
+            "low": 0.4066666666666667,
+            "high": 0.5666666666666667,
+            "chance": 0.4822222222222223
+          },
+          "easy": {
+            "n": 100,
+            "accuracy": 0.34,
+            "low": 0.25,
+            "high": 0.43,
+            "chance": 0.46833333333333327
+          },
+          "hard": {
+            "n": 50,
+            "accuracy": 0.44,
+            "low": 0.3,
+            "high": 0.58,
+            "chance": 0.44
+          }
+        },
+        "prior_resistant": {
+          "n": 50,
+          "accuracy": 0.34,
+          "low": 0.22,
+          "high": 0.48,
+          "chance": 0.45666666666666667
+        }
+      },
+      "halogen_order": {
+        "overall": {
+          "n": 300,
+          "accuracy": 0.48333333333333334,
+          "low": 0.4266666666666667,
+          "high": 0.54,
+          "chance": 0.4705555555555555
+        },
+        "by_tier": {
+          "core": {
+            "n": 150,
+            "accuracy": 0.38666666666666666,
+            "low": 0.30666666666666664,
+            "high": 0.4666666666666667,
+            "chance": 0.4822222222222223
+          },
+          "easy": {
+            "n": 100,
+            "accuracy": 0.71,
+            "low": 0.62,
+            "high": 0.8,
+            "chance": 0.46833333333333327
+          },
+          "hard": {
+            "n": 50,
+            "accuracy": 0.32,
+            "low": 0.2,
+            "high": 0.46,
+            "chance": 0.44
+          }
+        },
+        "prior_resistant": {
+          "n": 50,
+          "accuracy": 0.24,
+          "low": 0.12,
+          "high": 0.36,
+          "chance": 0.45666666666666667
+        }
+      },
+      "position_prior": {
+        "overall": {
+          "n": 300,
+          "accuracy": 0.8333333333333334,
+          "low": 0.79,
+          "high": 0.8766666666666667,
+          "chance": 0.4705555555555555
+        },
+        "by_tier": {
+          "core": {
+            "n": 150,
+            "accuracy": 0.84,
+            "low": 0.78,
+            "high": 0.8933333333333333,
+            "chance": 0.4822222222222223
+          },
+          "easy": {
+            "n": 100,
+            "accuracy": 0.8,
+            "low": 0.72,
+            "high": 0.88,
+            "chance": 0.46833333333333327
+          },
+          "hard": {
+            "n": 50,
+            "accuracy": 0.88,
+            "low": 0.78,
+            "high": 0.96,
+            "chance": 0.44
+          }
+        },
+        "prior_resistant": {
+          "n": 50,
+          "accuracy": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "chance": 0.45666666666666667
+        }
+      }
+    },
+    "test_full": {
+      "random": {
+        "overall": {
+          "n": 6846,
+          "accuracy": 0.4507741747005551,
+          "low": 0.43908851884312006,
+          "high": 0.462605901256208,
+          "chance": 0.45985896062583176
+        },
+        "by_tier": {
+          "core": {
+            "n": 1523,
+            "accuracy": 0.48785292186474066,
+            "low": 0.4629021667760998,
+            "high": 0.5128036769533815,
+            "chance": 0.4778397898883782
+          },
+          "easy": {
+            "n": 5136,
+            "accuracy": 0.4406152647975078,
+            "low": 0.4271758177570093,
+            "high": 0.4542445482866044,
+            "chance": 0.45560747663551404
+          },
+          "hard": {
+            "n": 187,
+            "accuracy": 0.42780748663101603,
+            "low": 0.3582887700534759,
+            "high": 0.49732620320855614,
+            "chance": 0.43018419489007725
+          }
+        },
+        "prior_resistant": {
+          "n": 1285,
+          "accuracy": 0.4396887159533074,
+          "low": 0.41245136186770426,
+          "high": 0.4669260700389105,
+          "chance": 0.4497103329009943
+        }
+      },
+      "halogen_order": {
+        "overall": {
+          "n": 6846,
+          "accuracy": 0.6881390593047034,
+          "low": 0.6771837569383582,
+          "high": 0.6990943616710488,
+          "chance": 0.45985896062583176
+        },
+        "by_tier": {
+          "core": {
+            "n": 1523,
+            "accuracy": 0.319763624425476,
+            "low": 0.29678266579120155,
+            "high": 0.3427445830597505,
+            "chance": 0.4778397898883782
+          },
+          "easy": {
+            "n": 5136,
+            "accuracy": 0.8093847352024922,
+            "low": 0.7986711448598132,
+            "high": 0.8200934579439252,
+            "chance": 0.45560747663551404
+          },
+          "hard": {
+            "n": 187,
+            "accuracy": 0.3582887700534759,
+            "low": 0.2887700534759358,
+            "high": 0.42780748663101603,
+            "chance": 0.43018419489007725
+          }
+        },
+        "prior_resistant": {
+          "n": 1285,
+          "accuracy": 0.32217898832684827,
+          "low": 0.2972762645914397,
+          "high": 0.3478599221789883,
+          "chance": 0.4497103329009943
+        }
+      },
+      "position_prior": {
+        "overall": {
+          "n": 6846,
+          "accuracy": 0.8122991527899504,
+          "low": 0.8029506281040023,
+          "high": 0.8215016067776804,
+          "chance": 0.45985896062583176
+        },
+        "by_tier": {
+          "core": {
+            "n": 1523,
+            "accuracy": 0.7715036112934996,
+            "low": 0.7504924491135916,
+            "high": 0.7925147734734077,
+            "chance": 0.4778397898883782
+          },
+          "easy": {
+            "n": 5136,
+            "accuracy": 0.8216510903426791,
+            "low": 0.8111370716510904,
+            "high": 0.8319704049844237,
+            "chance": 0.45560747663551404
+          },
+          "hard": {
+            "n": 187,
+            "accuracy": 0.8877005347593583,
+            "low": 0.839572192513369,
+            "high": 0.93048128342246,
+            "chance": 0.43018419489007725
+          }
+        },
+        "prior_resistant": {
+          "n": 1285,
+          "accuracy": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "chance": 0.4497103329009943
+        }
+      }
+    }
+  }
+}

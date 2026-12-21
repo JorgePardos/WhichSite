@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "whichsite"
+version = "0.1.0"
+description = "A graded reaction-selectivity environment and evaluation for language models"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Jorge Pardos Blasco" }]
+keywords = ["chemistry", "evaluation", "benchmark", "reinforcement-learning", "rdkit"]
+dependencies = ["rdkit>=2023.9", "numpy>=1.24"]
+
+[project.optional-dependencies]
+curate = ["ord-schema>=0.3", "pyarrow>=14"]
+dev = ["pytest>=7", "ruff>=0.5"]
+
+[project.scripts]
+whichsite = "whichsite.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["whichsite*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
