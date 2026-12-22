@@ -180,6 +180,23 @@ report.save("results/my-model.json")
 `examples/run_claude.py` is a short adapter for the Anthropic API. The key is
 read from the environment and never written down.
 
+### Open models on Colab
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JorgePardos/WhichSite/blob/main/notebooks/evaluate_open_model.ipynb)
+
+`notebooks/evaluate_open_model.ipynb` runs the 300 questions through an open
+7-8B model (Qwen2.5-7B-Instruct by default) on a Colab GPU and prints the same
+table as above with the model added, plus the two controls and the patent
+recitation check. Open it, choose a GPU runtime and run all cells. Nothing is
+trained and no API key is needed. Llama-3.1-8B-Instruct works too, but it is
+gated on Hugging Face and needs a token in Colab Secrets.
+
+The notebook first collects every prompt, generates the replies in batches, and
+then scores them with the same `evaluate` call as everything else. Replies are
+cached in `results/`, so a disconnected runtime can resume. I tested it on CPU
+with a tiny random model. I have not run it on a Colab GPU yet, so the timing
+and the 4-bit loading path are untested.
+
 ## Licence
 
 Code is MIT. The items are derived from the Open Reaction Database and are
