@@ -218,6 +218,46 @@ not Claude and it says nothing about larger models. I have not run those. What
 the number shows is that the task is not solved by a 7B model out of the box and
 that the baseline to beat is the frequency table, not chance.
 
+### Does help in the prompt change the answer?
+
+The 0.450 above is one greedy reply with no examples. Three more ways of asking
+the same 300 questions are in `whichsite/conditions.py`, and the notebook runs
+them after the zero-shot pass and puts all of them in one table, next to chance,
+the halogen order and the position prior.
+
+With `k` examples (5 by default, 10 is the other setting I would try), each
+question is preceded by the `k` training items whose substrate is closest to its
+own by Morgan-fingerprint Tanimoto, the closest one last. An example shows its
+substrate, partner, reagents and sites and then its answer line; its product and
+patent number are left out. An example is dropped when it has the question's item
+id, reaction id, substrate or patent, and `ExampleSelector` refuses a pool that
+contains test items, so a question cannot be handed its own answer. A test checks
+this on 40 real test items.
+
+With reasoning, the template asks the model to say what sits around each
+candidate site, what the partner and reagents point to, and which site wins,
+before the ANSWER line. With voting, the same prompt is answered `N_SAMPLES`
+times (5 by default: the greedy reply and four sampled at temperature 0.7) and
+the site named most often wins. A tie goes to the site named first, which is the
+greedy reply's when it is among the tied, and a reply with no readable answer
+casts no vote.
+
+Each condition is scored by the same grader on the same items, so the table gives
+its accuracy with a bootstrap interval, the same split by tier, and the paired
+difference from zero-shot with a 95 % interval. A last column gives the share of
+replies with no answer line, because a reasoning reply that is cut off at the
+token limit counts as wrong and would otherwise pass for a chemistry failure.
+
+`build_prompt` is untouched, and a test pins the hash of the 300 zero-shot
+prompts so the replies already cached for them stay valid. I have run the new
+cells on CPU with a tiny random model, which checks that they execute and that
+the table comes out, and nothing more. I have not run them on a GPU, so there is
+no result for these conditions yet and the README does not claim one. My estimate
+for a T4 is 1.3 to 2 times the zero-shot main pass for few-shot, 2 to 3 times for
+reasoning and 6 to 10 times for five votes, which together is 1.5 to 4 hours on
+top of the 36 minutes. That estimate comes from prompt and reply lengths, and the
+notebook prints the measured minutes of each condition.
+
 ## Licence
 
 Code is MIT. The items are derived from the Open Reaction Database and are
