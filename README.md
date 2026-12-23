@@ -194,8 +194,29 @@ gated on Hugging Face and needs a token in Colab Secrets.
 The notebook first collects every prompt, generates the replies in batches, and
 then scores them with the same `evaluate` call as everything else. Replies are
 cached in `results/`, so a disconnected runtime can resume. I tested it on CPU
-with a tiny random model. I have not run it on a Colab GPU yet, so the timing
-and the 4-bit loading path are untested.
+with a tiny random model first, and then ran the real thing on a free Colab T4.
+
+### A first result: Qwen2.5-7B-Instruct
+
+On a T4 with the model loaded in 4 bits, the 300 questions, the two controls and
+the patent probe took 36 minutes. Qwen2.5-7B-Instruct got 0.450 right (95%
+interval 0.393 to 0.503). Chance on these items is 0.471 and the position prior
+gets 0.833. So the model sits at chance, 38 points under the frequency table.
+
+By tier it scored 0.51 on easy, 0.48 on hard and 0.40 on core. Every one of those
+intervals is wide at 100 to 150 items per tier, so I would not read anything into
+the ordering. No reply failed to parse, so the low score is not a formatting
+problem.
+
+The controls say the same thing. Shuffling the partner moved accuracy by -0.017
+and withholding it by -0.023, both inside the noise. The model is not using the
+reaction partner, which fits a model that is guessing a site from the substrate
+alone and not very well. It did not name the source patent for any item.
+
+This is one small model, quantised to 4 bits, answering in a single pass. It is
+not Claude and it says nothing about larger models. I have not run those. What
+the number shows is that the task is not solved by a 7B model out of the box and
+that the baseline to beat is the frequency table, not chance.
 
 ## Licence
 
