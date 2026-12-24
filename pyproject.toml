@@ -15,6 +15,7 @@ dependencies = ["rdkit>=2023.9", "numpy>=1.24"]
 
 [project.optional-dependencies]
 curate = ["ord-schema>=0.3", "pyarrow>=14"]
+finetune = ["torch>=2.1", "transformers>=4.45", "peft>=0.12", "accelerate", "safetensors"]
 dev = ["pytest>=7", "ruff>=0.5"]
 
 [project.scripts]

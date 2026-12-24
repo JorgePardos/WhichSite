@@ -258,6 +258,45 @@ reasoning and 6 to 10 times for five votes, which together is 1.5 to 4 hours on
 top of the 36 minutes. That estimate comes from prompt and reply lengths, and the
 notebook prints the measured minutes of each condition.
 
+### Fine-tuning with LoRA
+
+The fourth way changes the weights and not the prompt. `notebooks/finetune_lora.ipynb`
+trains a LoRA adapter on Qwen2.5-7B-Instruct in 4 bits (QLoRA, so it fits the free
+T4), with the zero-shot prompt as input and the line `ANSWER: <atom index>` as the
+target, and the loss on that line only. The code is in `whichsite/finetune.py`. It
+then asks the same 300 questions, with the two controls, and adds the tuned model
+to the table above.
+
+I expect it to go up, because the training split comes from the same patents as
+the questions and the position prior already scores 0.83 from local environments
+alone. So the notebook does not stop at the accuracy. `whichsite/generalise.py`
+cuts the same answers by tier, by whether the position prior gets the question
+right (the 50 questions where it is wrong score 0.00 for a lookup table by
+construction), by how close the substrate is to the nearest training substrate,
+and by how often the tuned model names the prior's site. A model that matches the
+prior and nothing more has learned the corpus.
+
+What it may train on matters more than the settings. `training_pool` drops every
+training item that has the item id, reaction, substrate or patent of any of the
+300 questions, which is the rule `ExampleSelector` applies per question, applied
+to all of them at once because an adapter carries what it saw into every answer.
+That removes 1,356 of the 10,193 training items, all of them by patent. A test
+checks the filtered pool against `ExampleSelector` itself, and the notebook runs
+the same check before it trains. The draw of 3,000 items follows the tier mix of
+the questions, because a random draw from the split is about 70 % easy items.
+
+Checkpoints go to Drive every 20 steps and a rerun with the same settings resumes
+from the last one, with the same examples in the same order. A checkpoint made
+with other settings or another training set is refused.
+
+I have run the notebook on CPU with a tiny random model, which checks that every
+cell executes, that a training run cut after one step and resumed ends on the
+adapter weights of an uninterrupted run, and that the tables come out. I have not
+run it on a GPU, so the 4-bit load, the fp16 training step and the memory use on
+a T4 are untested, and there is no result yet. My estimate is 20 to 60 minutes for
+the 188 training steps and about an hour and a half for the whole notebook; the
+notebook prints measured seconds per step after the first step.
+
 ## Licence
 
 Code is MIT. The items are derived from the Open Reaction Database and are
